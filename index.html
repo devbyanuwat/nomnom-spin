@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>กินอะไรดี?</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --card: #1e1e1e;
+    --accent: #ff6b35;
+    --accent2: #ffd166;
+    --text: #f0ece4;
+    --muted: #666;
+    --green: #06d6a0;
+    --border: #2a2a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans Thai', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,107,53,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,107,53,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .header .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border: 1px solid var(--accent);
+    display: inline-block;
+    padding: 4px 12px;
+    margin-bottom: 16px;
+  }
+
+  .header h1 {
+    font-size: clamp(42px, 10vw, 72px);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .header h1 span {
+    color: var(--accent);
+    display: block;
+  }
+
+  .header p {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 14px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Location btn */
+  .locate-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 18px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'Noto Sans Thai', sans-serif;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 16px;
+  }
+
+  .locate-btn:hover {
+    border-color: var(--accent);
+    background: #1e1e1e;
+  }
+
+  .locate-btn .icon {
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+
+  .locate-btn.active .icon {
+    background: var(--green);
+  }
+
+  /* Filters */
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .filter-chip {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Noto Sans Thai', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-chip:hover, .filter-chip.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(255,107,53,0.08);
+  }
+
+  /* Range slider */
+  .range-group {
+    margin-bottom: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px 20px;
+  }
+
+  .range-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .range-label span:last-child {
+    color: var(--accent2);
+    font-weight: 700;
+  }
+
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 4px;
+  }
+
+  /* Big randomize button */
+  .spin-btn {
+    width: 100%;
+    padding: 22px;
+    background: var(--accent);
+    border: none;
+    border-radius: 4px;
+    color: #fff;
+    font-family: 'Noto Sans Thai', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  .spin-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%);
+    transform: translateX(-100%);
+    transition: transform 0.4s;
+  }
+
+  .spin-btn:hover::before { transform: translateX(100%); }
+  .spin-btn:hover { background: #ff8255; transform: translateY(-2px); box-shadow: 0 8px 32px rgba(255,107,53,0.3); }
+  .spin-btn:active { transform: translateY(0); }
+  .spin-btn:disabled { background: var(--muted); cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* Status */
+  .status {
+    text-align: center;
+    padding: 12px;
+    font-size: 13px;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .status.loading { color: var(--accent2); }
+  .status.error { color: #ff4444; }
+  .status.success { color: var(--green); }
+
+  /* Result card */
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    display: none;
+    animation: slideUp 0.4s cubic-bezier(0.16,1,0.3,1);
+    margin-bottom: 16px;
+  }
+
+  .result-card.show { display: block; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-header {
+    background: var(--accent);
+    padding: 12px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .result-body {
+    padding: 24px;
+  }
+
+  .result-name {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  .result-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .meta-item .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .cuisine-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    background: rgba(255,209,102,0.1);
+    border: 1px solid rgba(255,209,102,0.3);
+    color: var(--accent2);
+    font-size: 12px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .result-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .action-btn {
+    padding: 12px;
+    border-radius: 4px;
+    font-family: 'Noto Sans Thai', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+  }
+
+  .action-btn.primary {
+    background: var(--green);
+    border: none;
+    color: #0d0d0d;
+    font-weight: 700;
+  }
+
+  .action-btn.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .action-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  /* Restaurant list */
+  .list-section {
+    margin-top: 32px;
+  }
+
+  .list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .list-header h3 {
+    font-size: 14px;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .list-header .count {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+  }
+
+  .restaurant-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  .restaurant-list::-webkit-scrollbar { width: 4px; }
+  .restaurant-list::-webkit-scrollbar-track { background: var(--surface); }
+  .restaurant-list::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+  .rest-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .rest-item:hover, .rest-item.selected {
+    border-color: var(--accent);
+    background: rgba(255,107,53,0.05);
+  }
+
+  .rest-item.selected .rest-num {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .rest-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .rest-info { flex: 1; min-width: 0; }
+  .rest-name { font-size: 15px; font-weight: 700; truncate: ellipsis; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rest-sub { font-size: 12px; color: var(--muted); font-family: 'Space Mono', monospace; margin-top: 2px; }
+
+  .rest-dist {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+    flex-shrink: 0;
+  }
+
+  /* Spinner overlay */
+  .spinning {
+    animation: spinText 0.08s steps(1) infinite;
+  }
+
+  @keyframes spinText {
+    0%   { content: "🍜"; }
+    12%  { content: "🍣"; }
+    25%  { content: "🍕"; }
+    37%  { content: "🍔"; }
+    50%  { content: "🥘"; }
+    62%  { content: "🍱"; }
+    75%  { content: "🌮"; }
+    87%  { content: "🍛"; }
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+  }
+
+  .empty-state .emoji { font-size: 40px; display: block; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="tag">🎲 Food Randomizer</div>
+    <h1>กิน<span>อะไรดี?</span></h1>
+    <p>ดึงร้านอาหารจาก OpenStreetMap — ฟรี 100%</p>
+  </div>
+
+  <!-- Step 1: Location -->
+  <button class="locate-btn" id="locateBtn" onclick="getLocation()">
+    <div class="icon">📍</div>
+    <div>
+      <div style="font-weight:700;">ขอตำแหน่งปัจจุบัน</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:2px;" id="locLabel">กดเพื่อเปิด GPS</div>
+    </div>
+  </button>
+
+  <!-- Filters -->
+  <div class="filters" id="filterChips">
+    <button class="filter-chip active" data-cuisine="">ทั้งหมด</button>
+    <button class="filter-chip" data-cuisine="thai">ไทย</button>
+    <button class="filter-chip" data-cuisine="japanese">ญี่ปุ่น</button>
+    <button class="filter-chip" data-cuisine="chinese">จีน</button>
+    <button class="filter-chip" data-cuisine="korean">เกาหลี</button>
+    <button class="filter-chip" data-cuisine="coffee_shop">คาเฟ่</button>
+    <button class="filter-chip" data-cuisine="noodle">ก๋วยเตี๋ยว</button>
+  </div>
+
+  <!-- Radius -->
+  <div class="range-group">
+    <div class="range-label">
+      <span>รัศมีค้นหา</span>
+      <span id="radiusVal">500 เมตร</span>
+    </div>
+    <input type="range" id="radiusSlider" min="200" max="2000" step="100" value="500" oninput="updateRadius(this.value)">
+  </div>
+
+  <!-- Randomize -->
+  <button class="spin-btn" id="spinBtn" onclick="randomize()" disabled>
+    🎲 สุ่มเลย!
+  </button>
+
+  <div class="status" id="status">กดขอตำแหน่งก่อนเพื่อเริ่มต้น</div>
+
+  <!-- Result -->
+  <div class="result-card" id="resultCard">
+    <div class="result-header">
+      <span>✦ ผลการสุ่ม</span>
+      <span id="resultIndex">—</span>
+    </div>
+    <div class="result-body">
+      <div class="cuisine-tag" id="resultCuisine">restaurant</div>
+      <div class="result-name" id="resultName">—</div>
+      <div class="result-meta">
+        <div class="meta-item"><div class="dot"></div><span id="resultDist">—</span></div>
+        <div class="meta-item"><div class="dot" style="background:var(--accent2)"></div><span id="resultAddr">—</span></div>
+      </div>
+      <div class="result-actions">
+        <a class="action-btn primary" id="mapsLink" href="#" target="_blank">🗺️ เปิด Google Maps</a>
+        <button class="action-btn secondary" onclick="randomize()">🎲 สุ่มใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- List -->
+  <div class="list-section" id="listSection" style="display:none">
+    <div class="list-header">
+      <h3>NEARBY RESTAURANTS</h3>
+      <span class="count" id="listCount">0 แห่ง</span>
+    </div>
+    <div class="restaurant-list" id="restaurantList"></div>
+  </div>
+
+</div>
+
+<script>
+let userLat = null, userLng = null;
+let restaurants = [];
+let selectedCuisine = '';
+let radius = 500;
+let currentIndex = -1;
+
+function updateRadius(val) {
+  radius = parseInt(val);
+  document.getElementById('radiusVal').textContent = val >= 1000 ? (val/1000).toFixed(1)+' กม.' : val+' เมตร';
+  if (userLat) fetchRestaurants();
+}
+
+// Filter chips
+document.getElementById('filterChips').addEventListener('click', e => {
+  const chip = e.target.closest('.filter-chip');
+  if (!chip) return;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  selectedCuisine = chip.dataset.cuisine;
+  if (userLat) fetchRestaurants();
+});
+
+function getLocation() {
+  setStatus('loading', '⌛ กำลังขอตำแหน่ง...');
+  navigator.geolocation.getCurrentPosition(pos => {
+    userLat = pos.coords.latitude;
+    userLng = pos.coords.longitude;
+    document.getElementById('locLabel').textContent = `${userLat.toFixed(4)}, ${userLng.toFixed(4)}`;
+    document.getElementById('locateBtn').classList.add('active');
+    fetchRestaurants();
+  }, err => {
+    setStatus('error', '❌ ไม่สามารถขอตำแหน่งได้ กรุณาอนุญาต GPS');
+  });
+}
+
+async function fetchRestaurants() {
+  setStatus('loading', '🔍 กำลังดึงข้อมูลจาก OpenStreetMap...');
+  document.getElementById('spinBtn').disabled = true;
+
+  // Build Overpass query
+  let cuisineFilter = selectedCuisine ? `["cuisine"~"${selectedCuisine}",i]` : '';
+  const query = `
+    [out:json][timeout:15];
+    (
+      node["amenity"="restaurant"]${cuisineFilter}(around:${radius},${userLat},${userLng});
+      node["amenity"="cafe"]${cuisineFilter}(around:${radius},${userLat},${userLng});
+      node["amenity"="fast_food"]${cuisineFilter}(around:${radius},${userLat},${userLng});
+      way["amenity"="restaurant"]${cuisineFilter}(around:${radius},${userLat},${userLng});
+      way["amenity"="cafe"]${cuisineFilter}(around:${radius},${userLat},${userLng});
+    );
+    out center;
+  `.trim();
+
+  const mirrors = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  ];
+
+  let data = null;
+  let lastErr = null;
+
+  for (const mirror of mirrors) {
+    try {
+      setStatus('loading', `🔍 กำลังดึงข้อมูล (${new URL(mirror).hostname})...`);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      const res = await fetch(mirror, {
+        method: 'POST',
+        body: 'data=' + encodeURIComponent(query),
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      data = await res.json();
+      break;
+    } catch(e) {
+      lastErr = e;
+    }
+  }
+
+  if (!data) throw lastErr;
+
+  try {
+
+    restaurants = data.elements
+      .filter(e => e.tags && (e.tags.name || e.tags['name:th'] || e.tags['name:en']))
+      .map(e => {
+        const lat = e.lat || e.center?.lat;
+        const lng = e.lon || e.center?.lon;
+        return {
+          name: e.tags['name:th'] || e.tags.name || e.tags['name:en'],
+          cuisine: e.tags.cuisine || e.tags.amenity || 'restaurant',
+          lat, lng,
+          addr: e.tags['addr:street'] || e.tags['addr:full'] || '',
+          dist: haversine(userLat, userLng, lat, lng)
+        };
+      })
+      .sort((a,b) => a.dist - b.dist);
+
+    if (restaurants.length === 0) {
+      setStatus('error', `⚠️ ไม่พบร้านอาหารในรัศมี ${radius}ม. ลองเพิ่มรัศมี`);
+      renderList();
+      return;
+    }
+
+    setStatus('success', `✓ พบ ${restaurants.length} ร้านในรัศมี ${radius >= 1000 ? (radius/1000).toFixed(1)+'กม.' : radius+'ม.'}`);
+    document.getElementById('spinBtn').disabled = false;
+    renderList();
+  } catch(err) {
+    setStatus('error', '❌ โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่');
+  }
+}
+
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const dLat = (lat2-lat1)*Math.PI/180;
+  const dLon = (lon2-lon1)*Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+}
+
+function formatDist(m) {
+  return m >= 1000 ? (m/1000).toFixed(1)+' กม.' : m+' เมตร';
+}
+
+function randomize() {
+  if (!restaurants.length) return;
+
+  // Spin animation
+  const nameEl = document.getElementById('resultName');
+  const card = document.getElementById('resultCard');
+  card.classList.remove('show');
+
+  const emojis = ['🍜','🍣','🍕','🍔','🥘','🍱','🌮','🍛','🥗','🍝'];
+  let count = 0;
+  const interval = setInterval(() => {
+    nameEl.textContent = emojis[count % emojis.length] + ' ...';
+    count++;
+    if (count > 12) {
+      clearInterval(interval);
+      const idx = Math.floor(Math.random() * restaurants.length);
+      showResult(idx);
+    }
+  }, 80);
+}
+
+function showResult(idx) {
+  currentIndex = idx;
+  const r = restaurants[idx];
+
+  document.getElementById('resultName').textContent = r.name;
+  document.getElementById('resultCuisine').textContent = r.cuisine;
+  document.getElementById('resultDist').textContent = formatDist(r.dist);
+  document.getElementById('resultAddr').textContent = r.addr || 'ไม่มีข้อมูลที่อยู่';
+  document.getElementById('resultIndex').textContent = `#${idx+1} / ${restaurants.length}`;
+  document.getElementById('mapsLink').href = `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}`;
+
+  // Highlight in list
+  document.querySelectorAll('.rest-item').forEach((el,i) => {
+    el.classList.toggle('selected', i === idx);
+  });
+
+  const card = document.getElementById('resultCard');
+  card.classList.add('show');
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  // Scroll list item into view
+  const items = document.querySelectorAll('.rest-item');
+  if (items[idx]) items[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderList() {
+  const list = document.getElementById('restaurantList');
+  const section = document.getElementById('listSection');
+
+  if (!restaurants.length) {
+    section.style.display = 'none';
+    return;
+  }
+
+  section.style.display = 'block';
+  document.getElementById('listCount').textContent = `${restaurants.length} แห่ง`;
+
+  list.innerHTML = restaurants.map((r, i) => `
+    <div class="rest-item" onclick="showResult(${i})" id="item-${i}">
+      <div class="rest-num">${i+1}</div>
+      <div class="rest-info">
+        <div class="rest-name">${r.name}</div>
+        <div class="rest-sub">${r.cuisine}</div>
+      </div>
+      <div class="rest-dist">${formatDist(r.dist)}</div>
+    </div>
+  `).join('');
+}
+
+function setStatus(type, msg) {
+  const el = document.getElementById('status');
+  el.className = 'status ' + type;
+  el.textContent = msg;
+}
+</script>
+</body>
+</html>
